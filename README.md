@@ -108,6 +108,28 @@ Run `qref check quotes.json`. Use `--full` if you expect the complete ayah or re
 
 Every cited label is checked separately. Parallel narrations can differ legitimately. The program cannot establish authenticity, verify an interpretation or assess a translation. [Comparison details](Project_Manag/Docs/Architecture/linker_Architecture.md)
 
+## Offline research
+
+**[Source register](Research/Sources.json)** · `qref sources` lists the sources available here, their reuse terms, and candidates for review. Try `qref sources commentary` for the work IDs. Only the register describes future sources. Installed coverage comes from the active library.
+
+After installing both hadith groups, put the original [0.13.0 release archive](https://github.com/samt-qa/open-hadith-data/releases/tag/v0.13.0) in a local directory. Review the [data notice](https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/LICENSE-DATA.md). Commentary and external data have separate rights. Import only files you may use.
+
+```sh
+qref fetch research --from ./sources
+# To include the release's optional external.zip, use this instead
+qref fetch research --from ./sources --with-cards
+qref related bukhari 5950 --all
+qref compare bukhari:5950 muslim:2109.01
+qref chain bukhari 5950 --compare muslim:2109.01 --svg > routes.svg
+qref narrator bukhari:2638 --json
+qref commentary bukhari 5950 --work fath_albari
+qref criticism bukhari 156
+```
+
+Research IDs belong to separate editions. Use `muslim:@98.19` in a comparison or `qref grades muslim 98.19 --numbering source` for the research entry. A grouped mapping requires manual verification. The additional Bukhari and Muslim assessments are a partial selection from al-Albani and often address wording or a short excerpt. They do not grade every chain.
+
+Treat cross-references, similar wording, narrator tags and date checks as evidence to review. `--all` includes all candidates found by this index. Some parallels can be missed. Criticism combines a small set of cited reviews, leads from a grading log and keyword hits. An empty result leaves the question open.
+
 ## Scripts and agents
 
 Use `--json` on all data commands. Exit 0 means success, 1 means a completed check needs review, and 2 means the command failed. Diagnostics go to stderr. Search can succeed with zero results. Explore `qref --help`, `qref docs`, `qref completions zsh` or the skills for [text lookup](skills/qref/SKILL.md) and [grading](skills/hadith-grading/SKILL.md).

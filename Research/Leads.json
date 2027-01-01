@@ -1,0 +1,178 @@
+[
+  {
+    "ids": [
+      "bukhari:6478"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 1299، ضعيف الجامع 1502",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "bukhari:2227",
+      "bukhari:2270"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 6763، ضعيف الجامع 4050، ضعيف الترغيب",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "bukhari:6587"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 6945، ضعيف الترغيب 2107",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "bukhari:59",
+      "bukhari:6496"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 6947",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "bukhari:5613",
+      "bukhari:5621"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 6949",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "bukhari:2348",
+      "bukhari:7519"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 6950",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "bukhari:5457"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 5675",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "bukhari:2855"
+    ],
+    "source": "albani-log",
+    "locator": "ضعيف الجامع 4484، الضعيفة 4226",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "muslim:123.10",
+      "muslim:124.11"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 5825، ضعيف الجامع 2007 و1988، ضعيف الترغيب 1240",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "muslim:13.41"
+    ],
+    "source": "albani-log",
+    "locator": "الإرواء 1145، الضعيفة 65، ضعيف الجامع 6209",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "muslim:89.4"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 976",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "muslim:16.8"
+    ],
+    "source": "albani-log",
+    "locator": "ضعيف الترغيب 428، ضعيف الجامع 6103",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "muslim:198.4"
+    ],
+    "source": "albani-log",
+    "locator": "ضعيف أبي داود (الأم) 240، ضعيف الجامع 619",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "muslim:18.13",
+      "muslim:19.11"
+    ],
+    "source": "albani-log",
+    "locator": "الإرواء 660",
+    "scope": "report or attribution"
+  },
+  {
+    "ids": [
+      "muslim:116.18"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 927",
+    "scope": "excerpt"
+  },
+  {
+    "ids": [
+      "muslim:51.36"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 1316 و5399",
+    "scope": "excerpt"
+  },
+  {
+    "ids": [
+      "bukhari:6849"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 6959",
+    "scope": "excerpt"
+  },
+  {
+    "ids": [
+      "muslim:107.14"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 6306",
+    "scope": "excerpt"
+  },
+  {
+    "ids": [
+      "muslim:3.57",
+      "muslim:93.11",
+      "muslim:9"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 4992",
+    "scope": "excerpt"
+  },
+  {
+    "ids": [
+      "muslim:44.41"
+    ],
+    "source": "albani-log",
+    "locator": "الضعيفة 6783",
+    "scope": "excerpt"
+  },
+  {
+    "ids": [
+      "muslim:11.15"
+    ],
+    "source": "albani-log",
+    "locator": "الإرواء 858",
+    "scope": "excerpt"
+  }
+]

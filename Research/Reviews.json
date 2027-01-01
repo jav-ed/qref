@@ -1,0 +1,48 @@
+[
+  {
+    "ids": [
+      "bukhari:5950",
+      "muslim:98.19"
+    ],
+    "scope": "narrator identification",
+    "source": "fath-5950",
+    "locator": "Fath al-Bari, Book of Dress, commentary on 5950",
+    "question": "Which Muslim transmits from al-Amash in this passage?",
+    "objection": "Al-Kirmani considered Muslim ibn Imran al-Batin a possible identification, as reported by Ibn Hajar.",
+    "reply": "Ibn Hajar identifies Muslim ibn Subayh (Abu al-Duha). He cites the route through Waki in Muslim, which gives the kunya explicitly.",
+    "open": "The identification concerns this route. Read the surrounding account for Masruq and Abdullah, who follow the chain split in this Bukhari edition.",
+    "link": true,
+    "companion_note": {
+      "id": 3913,
+      "name": "عبد الله بن مسعود",
+      "source": "fath-5950",
+      "basis": "Ibn Hajar identifies Abdullah as Ibn Masud in his discussion of Bukhari 5950. The Waki route has the same narrator at Taqrib 3613."
+    }
+  },
+  {
+    "ids": [
+      "bukhari:156",
+      "tirmidhi:17"
+    ],
+    "scope": "competing routes",
+    "source": "hady",
+    "locator": "Hady al-Sari, chapter 8, purification, first report (Bukhari 156)",
+    "question": "Which route from Abu Ishaq carries this report?",
+    "objection": "As quoted by Ibn Hajar, al-Daraqutni preferred the presentation of the route used by al-Bukhari but expressed reservations because the routes differ. Al-Tirmidhi preferred the transmission of Israil.",
+    "reply": "Ibn Hajar preferred Zuhayr through Abd al-Rahman ibn al-Aswad and his father. He argues that Abu Ubayda did not hear directly from his father on the competing route and that unequal evidence need not establish irreconcilable confusion.",
+    "open": "This is a dispute about transmission. Check the routes separately before extending any conclusion to the wording.",
+    "link": true
+  },
+  {
+    "ids": [
+      "muslim:27.46"
+    ],
+    "scope": "attribution",
+    "source": "review-2789",
+    "locator": "Secondary discussion of Muslim 2789, citing al-Bukhari, al-Tarikh al-Kabir, entry for Ayyub ibn Khalid, and al-Muallimi, al-Anwar al-Kashifa",
+    "question": "To whom does Abu Hurayra attribute the account of the creation of soil?",
+    "objection": "The cited discussion reports that al-Bukhari preferred a route attributing the account to Kab rather than to the Prophet.",
+    "reply": "The same discussion reports that al-Muallimi questioned the evidence for preferring that attribution, including the absence of the full alternative chain in the cited passage.",
+    "open": "Secondary account only. Consult both originals and the competing chains. No adjudication here."
+  }
+]

@@ -26,3 +26,14 @@
 - For a missing or mismatching hadith citation, a phrase search in the same book may suggest other sequence IDs. The original issue remains. Check the full text with `get`.
 
 `--json` returns the input row, reference, status, issue flag and comparison details where available. Counts are per citation, so they can exceed the number of quotations. Exit 1 requires review. A failed operation returns 2.
+
+
+## Research
+
+`src/install/research/` streams the local archives into SQLite. The active edition is unchanged on failure. A full rebuild uses the archived copies. `src/research/` separates source resolution, related reports, comparison, narrator lookup, route inspection, critical notes and presentation.
+
+Resolve the crosswalk by collection and provider ID. Never equate a repeated printed number with a unique row. The sequence link can be grouped, absent or one to many. A research edition can have more or fewer entries than the base edition. The base grade counts remain separate.
+
+Related results combine explicit commentary links, automatic provider links and optional supplemental referrals whose numeric categories have no assigned interpretation here. The local search requires a shared three-word phrase with two content words, three distinct content words in common, and a Dice overlap of at least 0.35. Scores measure different things and are never averaged. The same-Companion filter excludes unknown identities unless an explicit provider link supplies the relationship.
+
+Route views align ordered mentions to the extracted Arabic and flag route switches, ambiguous groups and unresolved names. Shared identifiers prefer Taqrib numbers. The SVG shows mentions, not an authenticated chain. Date checks flag a student whose earliest known birth postdates the latest known death of a possible teacher. Uncertain dates are omitted from this comparison. A complete proof of hearing remains outside the tool.

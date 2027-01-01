@@ -2,6 +2,8 @@ mod cli;
 mod elapsed_notice;
 mod install;
 mod query;
+mod research;
+mod sources;
 mod grades;
 mod check;
 mod render;
@@ -20,6 +22,10 @@ fn run(args:Cli)->Result<(Value,bool)>{
     };
     if let Command::Fetch(opts)=args.command{
         return Ok((install::fetch(&home,opts).context("Fetch failed. Existing library remains active")?,false))
+    }
+    if let Command::Sources{id} = &args.command {
+        let info=install::active(&home)?.as_deref().map(install::manifest).transpose()?;
+        return Ok((sources::list(info.as_ref(),id.as_deref())?,false))
     }
     let Some(dir)=install::active(&home)? else {
         if matches!(args.command,Command::Status { grades: false }) {
@@ -47,7 +53,7 @@ fn run(args:Cli)->Result<(Value,bool)>{
             let failed=report["issues"]!=0;
             return Ok((report,failed))
         }
-        _=>unreachable!()
+        cmd=>research::dispatch(&db,cmd)?
     };
     Ok((data,false))
 }
@@ -67,9 +73,10 @@ fn execute()->Result<ExitCode>{
         }
         _=>{}
     }
+    let svg=matches!(&args.command, Command::Chain {svg:true,..});
     let json=args.json;
     let (result,failed)=run(args)?;
-    let output=if json {serde_json::to_string(&result)?} else {render::text(&result)?};
+    let output=if svg {research::diagram(&result)?}else if json {serde_json::to_string(&result)?} else {render::text(&result)?};
     writeln!(io::stdout().lock(),"{output}")?;
     Ok(if failed {ExitCode::FAILURE} else {ExitCode::SUCCESS})
 }

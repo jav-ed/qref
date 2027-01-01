@@ -1,0 +1,10 @@
+CREATE TABLE report(id TEXT UNIQUE NOT NULL, book TEXT, body TEXT NOT NULL);
+CREATE TABLE crosswalk(book TEXT, scheme TEXT, number TEXT, id TEXT, merged INTEGER);
+CREATE TABLE relation(origin TEXT, target TEXT, kind TEXT, score REAL, locator TEXT);
+CREATE VIRTUAL TABLE wording USING fts5(text, content='', tokenize='unicode61 remove_diacritics 0');
+CREATE TABLE person(key TEXT PRIMARY KEY, label TEXT, terms TEXT, body TEXT);
+CREATE TABLE mention(id TEXT, ordinal INTEGER, person TEXT, body TEXT, PRIMARY KEY(id, ordinal));
+CREATE TABLE card(key TEXT PRIMARY KEY, label TEXT, terms TEXT, body TEXT);
+CREATE TABLE card_member(person TEXT PRIMARY KEY, card TEXT);
+CREATE TABLE annotation(key INTEGER PRIMARY KEY, body TEXT);
+CREATE TABLE note(id TEXT, annotation INTEGER);

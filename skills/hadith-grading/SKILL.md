@@ -16,6 +16,12 @@ The Quran is the final authority. Our understanding can be wrong. Consider evide
 
 For Ahmad and Darimi, read the Arabic assessment and the complete `grades[].evidence` object. Check `ref`, `scope`, `truncated` and `qualified` where present. Keep the edition, source ID and printed number together. The `arnaout` attribution includes the editorial team. Never assign an unattributed note to a named scholar.
 
+## Research editions
+
+For Bukhari and Muslim, inspect `linked_assessments` separately. The al-Albani selection can concern the wording, one excerpt or an unspecified scope. Check the original work before attributing a conclusion to a particular chain. Compare `qref grades muslim 2109` with `qref criticism muslim 2109 --json`. A grouped reference needs manual review. Read `qref sources albani-log` for omitted criticisms.
+
+Use `qref chain` and `qref narrator` to examine names and transmission evidence. A teacher list records reported associations. Unknown names, date conflicts and unaligned segments need investigation. A narrator assessment applies to the person. A criticism of a phrase applies to that phrase. Neither automatically applies to every route.
+
 ## Report the limits
 
 - Name the edition and the exact variant. Give each scholar's name, label, scope and source where available.

@@ -1,0 +1,330 @@
+[
+  {
+    "id": "tanzil",
+    "group": "Quran",
+    "title": "Tanzil Simple and Uthmani 1.1",
+    "url": "https://tanzil.net/download/",
+    "coverage": "Arabic verses in two scripts",
+    "limits": "Verbatim copies with notice, attribution and link. Keep scripts separate."
+  },
+  {
+    "id": "translations",
+    "group": "Quran",
+    "title": "Tanzil translations",
+    "url": "https://tanzil.net/trans/",
+    "coverage": "en.sahih (Saheeh International) and de.bubenheim (Bubenheim and Elyas)",
+    "limits": "Noncommercial use. Consult each translator or publisher for other uses."
+  },
+  {
+    "id": "hadith-api",
+    "group": "Hadith",
+    "title": "fawazahmed0/hadith-api @1",
+    "url": "https://github.com/fawazahmed0/hadith-api",
+    "coverage": "Arabic and English, sequence IDs, grades for five of seven books",
+    "limits": "Repository uses Unlicense. Review edition rights. Some texts and IDs are missing. No individual Bukhari or Muslim grades in this feed.",
+    "books": [
+      "bukhari",
+      "muslim",
+      "abudawud",
+      "tirmidhi",
+      "nasai",
+      "ibnmajah",
+      "malik"
+    ]
+  },
+  {
+    "id": "extended",
+    "group": "Extended",
+    "title": "samt-qa/open-hadith-data 0.13.0",
+    "url": "https://github.com/samt-qa/open-hadith-data/releases/tag/v0.13.0",
+    "coverage": "Arabic Ahmad and Darimi, printed numbers and attributed judgments",
+    "limits": "CC BY 4.0 for editorial work. Individual comments retain their attribution. Excludes 27 unnamed supplements."
+  },
+  {
+    "id": "crosswalk",
+    "group": "Research",
+    "title": "Research editions and numbering",
+    "url": "https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/Docs/DATA.md",
+    "coverage": "Nine Arabic editions. Compare their report IDs, printed numbers and provider links.",
+    "limits": "samt-qa 0.13.0 editorial data under CC BY 4.0. Grouped links can cover several reports.",
+    "editions": {
+      "bukhari": {
+        "shamela_id": 1681,
+        "name": "صحيح البخاري - ط السلطانية (مصوّرة طوق النجاة)"
+      },
+      "muslim": {
+        "shamela_id": 711,
+        "name": "صحيح مسلم - ط التركية"
+      },
+      "abudawud": {
+        "shamela_id": 1726,
+        "name": "سنن أبي داود - ت محيي الدين عبد الحميد"
+      },
+      "tirmidhi": {
+        "shamela_id": 7895,
+        "name": "سنن الترمذي - ت بشار"
+      },
+      "nasai": {
+        "shamela_id": 829,
+        "name": "سنن النسائي - ط المصرية"
+      },
+      "ibnmajah": {
+        "shamela_id": 1198,
+        "name": "سنن ابن ماجه - ت عبد الباقي"
+      },
+      "malik": {
+        "shamela_id": 1699,
+        "name": "موطأ مالك - رواية يحيى - ت عبد الباقي"
+      },
+      "darimi": {
+        "shamela_id": 21795,
+        "name": "مسند الدارمي - ت حسين أسد"
+      },
+      "ahmad": {
+        "shamela_id": 25794,
+        "name": "مسند أحمد - ط الرسالة"
+      }
+    }
+  },
+  {
+    "id": "parallels",
+    "group": "Research",
+    "title": "Cross-book links",
+    "url": "https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/links/README.md",
+    "coverage": "Same, different or unknown Companion. Local Arabic similarity is computed separately.",
+    "limits": "CC BY 4.0. Automated links can miss reports or connect different reports."
+  },
+  {
+    "id": "taqrib",
+    "group": "Research",
+    "title": "Ibn Hajar, Taqrib al-Tahdhib",
+    "url": "https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/vowels/names",
+    "coverage": "Biographical text, narrator entries, aliases, assessments and uncertain dates.",
+    "limits": "Classical text and CC BY 4.0 editorial links. Some IDs are unnamed or ambiguous."
+  },
+  {
+    "id": "gradings",
+    "group": "Research",
+    "title": "Attributed assessments",
+    "url": "https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/gradings/README.md",
+    "coverage": "Exact grade, grader, scope and work reference where supplied. Linked Bukhari and Muslim entries come from al-Albani.",
+    "limits": "Provider quotations. Verify individual rights and exact routes. Many are wording or excerpt assessments."
+  },
+  {
+    "id": "commentary",
+    "group": "Research",
+    "title": "Commentary annotations",
+    "url": "https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/sharh/README.md",
+    "coverage": "Arabic passages linked to source report IDs. See works below for authors.",
+    "limits": "Outside general data license. Local research only. Attribution is checked by the provider to different degrees. Darimi has no commentary here.",
+    "works": {
+      "fath_albari": {
+        "title": "فتح الباري شرح صحيح البخاري",
+        "author": "ابن حجر العسقلاني",
+        "death": 852,
+        "book": "bukhari",
+        "source": "external-db"
+      },
+      "minhaj": {
+        "title": "المنهاج شرح صحيح مسلم بن الحجاج",
+        "author": "النووي",
+        "death": 676,
+        "book": "muslim",
+        "source": "external-db"
+      },
+      "awn_almabud": {
+        "title": "عون المعبود شرح سنن أبي داود",
+        "author": "العظيم آبادي",
+        "death": 1329,
+        "book": "abudawud",
+        "source": "external-db"
+      },
+      "tuhfat_alahwadhi": {
+        "title": "تحفة الأحوذي بشرح جامع الترمذي",
+        "author": "المباركفوري",
+        "death": 1353,
+        "book": "tirmidhi",
+        "source": "external-db"
+      },
+      "sindi_nasai": {
+        "title": "حاشية السندي على سنن النسائي",
+        "author": "السندي",
+        "death": 1138,
+        "book": "nasai",
+        "source": "external-db"
+      },
+      "sindi_ibnmajah": {
+        "title": "حاشية السندي على سنن ابن ماجه",
+        "author": "السندي",
+        "death": 1138,
+        "book": "ibnmajah",
+        "source": "external-db"
+      },
+      "muntaqa": {
+        "title": "المنتقى شرح الموطأ",
+        "author": "الباجي",
+        "death": 474,
+        "book": "malik",
+        "source": "external-db"
+      },
+      "sindi_ahmad": {
+        "title": "حاشية السندي على مسند أحمد",
+        "author": "السندي",
+        "death": 1138,
+        "book": "ahmad",
+        "source": "external-db"
+      },
+      "irshad_alsari": {
+        "title": "إرشاد الساري لشرح صحيح البخاري",
+        "author": "القسطلاني",
+        "death": 923,
+        "book": "bukhari",
+        "source": "edition"
+      },
+      "suyuti_muslim": {
+        "title": "شرح السيوطي على مسلم",
+        "author": "السيوطي",
+        "death": 911,
+        "book": "muslim",
+        "source": "edition"
+      },
+      "suyuti_nasai": {
+        "title": "حاشية السيوطي على سنن النسائي",
+        "author": "السيوطي",
+        "death": 911,
+        "book": "nasai",
+        "source": "edition"
+      },
+      "ibnmajah_three": {
+        "title": "شرح سنن ابن ماجه: مجموع من ثلاثة شروح (مصباح الزجاجة، وإنجاح الحاجة، وما يليق من حل اللغات)",
+        "author": "السيوطي، وعبد الغني المجددي، وفخر الحسن الكنكوهي",
+        "death": 1315,
+        "book": "ibnmajah",
+        "source": "edition"
+      },
+      "ibn_raslan": {
+        "title": "شرح سنن أبي داود",
+        "author": "ابن رسلان",
+        "death": 844,
+        "book": "abudawud",
+        "source": "edition"
+      },
+      "arf_shadhi": {
+        "title": "العرف الشذي شرح سنن الترمذي",
+        "author": "الكشميري",
+        "death": 1353,
+        "book": "tirmidhi",
+        "source": "edition"
+      },
+      "qut_almughtadhi": {
+        "title": "قوت المغتذي على جامع الترمذي",
+        "author": "السيوطي",
+        "death": 911,
+        "book": "tirmidhi",
+        "source": "edition"
+      },
+      "zurqani": {
+        "title": "شرح الزرقاني على الموطأ",
+        "author": "الزرقاني",
+        "death": 1122,
+        "book": "malik",
+        "source": "edition"
+      },
+      "uqud_alzabarjad": {
+        "title": "عقود الزبرجد على مسند الإمام أحمد",
+        "author": "السيوطي",
+        "death": 911,
+        "book": "ahmad",
+        "source": "edition"
+      }
+    }
+  },
+  {
+    "id": "cards",
+    "group": "Supplement",
+    "title": "External narrator cards and takhrij",
+    "url": "https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/external/README.md",
+    "coverage": "Biographies, scholarly statements, teacher and student links and supplemental cross-references.",
+    "limits": "Unnamed external database outside general license. Optional local import. Check originals. Category codes are retained without assigning a meaning."
+  },
+  {
+    "id": "rights",
+    "group": "BuiltIn",
+    "title": "Dataset rights and boundaries",
+    "url": "https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/LICENSE-DATA.md",
+    "coverage": "Edition-specific rights and attribution for open-hadith-data.",
+    "limits": "CC BY 4.0 does not cover every component. No source dumps in qref."
+  },
+  {
+    "id": "albani-log",
+    "group": "BuiltIn",
+    "title": "Al-Albani critical leads",
+    "url": "https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/Docs/changes/2026-12-28-gradings-albani-works.md",
+    "coverage": "Locators for objections omitted from the provider grade feed.",
+    "limits": "Adapted index from samt-qa documentation, CC BY 4.0. Verify the cited works before claiming a judgment."
+  },
+  {
+    "id": "fath-5950",
+    "group": "BuiltIn",
+    "title": "Ibn Hajar, Fath al-Bari on Bukhari 5950",
+    "url": "https://www.islamweb.net/ar/library/content/52/10869/باب-عذاب-المصورين-يوم-القيامة",
+    "coverage": "Narrator identity and parallel in Muslim.",
+    "limits": "Editorial summary of the commentary. No imported website text."
+  },
+  {
+    "id": "hady",
+    "group": "BuiltIn",
+    "title": "Ibn Hajar, Hady al-Sari, chapter 8",
+    "url": "https://bukhari-pedia.net/book/hady/826",
+    "coverage": "Criticism and reply on Bukhari 156. Al-Daraqutni and al-Tirmidhi as reported by Ibn Hajar.",
+    "limits": "Editorial summary. Individual routes still need examination."
+  },
+  {
+    "id": "review-2789",
+    "group": "BuiltIn",
+    "title": "Diwan al-Hadith, entry 1983",
+    "url": "https://diwan-ahadiths.com/hadith/1983",
+    "coverage": "Secondary account of the attribution dispute for Muslim 2789.",
+    "limits": "Summary only. Check al-Tarikh al-Kabir and al-Anwar al-Kashifa directly."
+  },
+  {
+    "id": "din",
+    "group": "Candidate",
+    "title": "din.hk",
+    "url": "https://din.hk/sunna/",
+    "coverage": "Narrator profiles, routes, cross-references and wording comparisons.",
+    "limits": "Reference for manual review. No established bulk license or automatic import."
+  },
+  {
+    "id": "itqan",
+    "group": "Candidate",
+    "title": "Itqan",
+    "url": "https://github.com/R3GENESI5/Itqan",
+    "coverage": "Additional biographies and name variants.",
+    "limits": "Verify identity merges and separate data rights."
+  },
+  {
+    "id": "hadithdb",
+    "group": "Candidate",
+    "title": "HadithDB",
+    "url": "https://github.com/hatemben/hadithdb",
+    "coverage": "Additional Bukhari narrator opinions.",
+    "limits": "Independent source audit and permissions needed."
+  },
+  {
+    "id": "thaqalayn",
+    "group": "Candidate",
+    "title": "Thaqalayn",
+    "url": "https://thaqalayn.com/developers",
+    "coverage": "Additional editions and scholarly evaluations.",
+    "limits": "Review each edition and numbering individually. Check attribution and translation rights."
+  },
+  {
+    "id": "classics",
+    "group": "Candidate",
+    "title": "Further primary texts",
+    "url": "https://openiti.org/documentation/",
+    "coverage": "Al-Daraqutni, al-Tatabbu and al-Ilal. Ibn Abi Hatim, al-Jarh wa al-Tadil. Al-Mizzi, Tahdhib al-Kamal. Al-Dhahabi, Mizan al-Itidal. Ibn Hajar, Tahdhib al-Tahdhib.",
+    "limits": "Locate exact editions first. The catalogue is a starting point, not confirmation of availability or reuse rights."
+  }
+]

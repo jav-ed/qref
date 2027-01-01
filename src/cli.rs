@@ -17,7 +17,7 @@ pub struct Cli {
 #[derive(Subcommand)]
 pub enum Command {
     /// Import or download sources and atomically activate a new index
-    #[command(after_help="Examples: qref fetch hadith --from Local/Hadith\n          qref fetch extended\n          qref fetch all --accept-tanzil\n          qref fetch all --rebuild\nLocal input is a flat folder of provider files (see --dry-run).")]
+    #[command(after_help="Examples: qref fetch hadith --from Local/Hadith\n          qref fetch extended\n          qref fetch research --from ./sources --with-cards\n          qref fetch all --accept-tanzil\n          qref fetch all --rebuild\nLocal input is a flat folder of provider files (see --dry-run).")]
     Fetch(Fetch),
     /// Look up an ayah, range or hadith by reference
     #[command(subcommand)]
@@ -47,7 +47,7 @@ pub enum Command {
         /// Additional BOOK:NUMBER to display separately. Repeat for more reports.
         #[arg(long, value_name="BOOK:NUMBER")]
         compare: Vec<String>,
-        /// Numbering scheme for every requested report
+        /// Numbering scheme for every report. Research allows e.g. muslim 98.19 --numbering source.
         #[arg(long,default_value="arabic")]
         numbering: Numbering,
     },
@@ -56,6 +56,75 @@ pub enum Command {
         /// Count named grades and label differences across the local hadith records
         #[arg(long)]
         grades: bool,
+    },
+    /// Find cross-references and similar Arabic wording. Example: qref related bukhari 5950
+    #[command(after_help="Use --all to remove the display limit. Local matches are candidates. A score measures similarity only.")]
+    Related {
+        book: String,
+        /// Arabic number, seq:ID or @SOURCE_SUFFIX
+        number: String,
+        /// Require identified Companion agreement or a provider same-Companion link
+        #[arg(long)]
+        same_companion: bool,
+        /// Show every indexed link and all local matches above threshold
+        #[arg(long,conflicts_with="limit")]
+        all: bool,
+        /// Maximum results per variant
+        #[arg(long,default_value_t=12,value_parser=clap::value_parser!(u32).range(1..=200))]
+        limit: u32,
+    },
+    /// Compare wording, routes and judgments. Example: qref compare bukhari:5950 muslim:2109.01
+    Compare {
+        /// BOOK:NUMBER or BOOK:@SOURCE_SUFFIX
+        left: String,
+        /// Second unambiguous report
+        right: String,
+    },
+    /// Search Arabic names or open one profile. Example: qref narrator الأعمش
+    Narrator {
+        /// Name, BOOK:ID from chain, or card:ID from the local supplement
+        query: String,
+        /// Maximum names to return
+        #[arg(long,default_value_t=12,value_parser=clap::value_parser!(u32).range(1..=200))]
+        limit: u32,
+        /// Show all teacher, student and assessment details in terminal output
+        #[arg(long)]
+        all: bool,
+    },
+    /// Inspect narrator evidence and possible gaps. Example: qref chain bukhari 5950 --compare muslim:2109.01
+    Chain {
+        book: String,
+        /// Arabic number, seq:ID or @SOURCE_SUFFIX
+        number: String,
+        /// Write a standalone SVG of ordered mentions to stdout instead of terminal text
+        #[arg(long,conflicts_with="json")]
+        svg: bool,
+        /// Additional BOOK:NUMBER. Repeat for more routes.
+        #[arg(long)]
+        compare: Vec<String>,
+    },
+    /// Read offline commentary. Example: qref commentary bukhari 5950 --work fath_albari
+    Commentary {
+        book: String,
+        /// Arabic number, seq:ID or @SOURCE_SUFFIX
+        number: String,
+        /// Filter by work ID. Omit to discover works attached to a report.
+        #[arg(long)]
+        work: Option<String>,
+        /// Also include partial or unverified provider attribution
+        #[arg(long)]
+        include_uncertain: bool,
+    },
+    /// Review objections, replies and evidence gaps. Example: qref criticism bukhari 5950
+    Criticism {
+        book: String,
+        /// Arabic number, seq:ID or @SOURCE_SUFFIX
+        number: String,
+    },
+    /// List source editions, coverage, rights and candidates. Example: qref sources --json
+    Sources {
+        /// Optional registry key, e.g. commentary, gradings or din
+        id: Option<String>,
     },
     /// Print the command reference as Markdown. Example: qref docs
     Docs,
@@ -69,6 +138,8 @@ pub enum Group {
     Hadith,
     /// Add Ahmad and Darimi in Arabic from open-hadith-data (344 MB download)
     Extended,
+    /// Index open-hadith-data 0.13.0 locally. Requires --from, after installing hadith and extended.
+    Research,
     /// Install Quran and seven base collections, preserving optional editions
     All,
 }
@@ -94,6 +165,9 @@ pub struct Fetch {
     /// Import verbatim local files instead of requesting downloads
     #[arg(long,conflicts_with="rebuild")]
     pub from: Option<PathBuf>,
+    /// Include local external.zip narrator cards and cross-references (research only)
+    #[arg(long, requires="from")]
+    pub with_cards: bool,
     /// Rebuild the database from installed files, offline
     #[arg(long)]
     pub rebuild: bool,

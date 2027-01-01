@@ -140,6 +140,11 @@ pub fn build(dir:&Path,has_quran:bool,has_hadith:bool,extended:bool)->Result<Val
     if extended {super::extra::index(&dir.join("Sources/Extended"),&db,&mut stats["hadith"])?;}
     db.execute_batch("CREATE INDEX numbers ON entry(book,num); CREATE INDEX families ON entry(book,base);
         INSERT INTO words(words) VALUES ('optimize');")?;
+    let research=dir.join("Sources/Research");
+    if research.try_exists()? {
+        eprintln!("Indexing offline research material …");
+        stats["research"]=super::research::index(&research,&db)?;
+    }
     db.commit()?;
     Ok(stats)
 }

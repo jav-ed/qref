@@ -58,3 +58,13 @@ edition and translation permissions before redistributing any text.
 #  Please check updates at: http://tanzil.net/updates/
 #
 #====================================================================
+
+
+Optional local research index
+Research/Sources.json is the source register for the additional editions.
+The catalogue metadata and objection locators in Research/Leads.json adapt
+samt-qa open-hadith-data 0.13.0 documentation, grouped by source ID and
+scope, under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+https://github.com/samt-qa/open-hadith-data/tree/v0.13.0
+Commentary and external archive contents are not licensed by that notice.
+They remain local to the person importing them. No archive is distributed.

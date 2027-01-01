@@ -7,6 +7,8 @@ fn field<'a>(v:&'a Value,k:&str)->&'a str{
 }
 
 pub fn text(v:&Value)->Result<String>{
+    if v["command"]=="sources" {return crate::sources::text(v);}
+    if v["command"].is_string() {return crate::research::text(v);}
     let mut out=String::new();
     if let Some(rows)=v["results"].as_array(){
         if !rows.is_empty(){writeln!(out,"{}",field(v,"source"))?;}
@@ -23,7 +25,11 @@ pub fn text(v:&Value)->Result<String>{
                 let grades = r["grades"].as_array().context("Missing grades array")?;
                 let summary = crate::grades::summarize(grades)?;
                 if summary.graders == 0 {
-                    writeln!(out, "No individual grade recorded in this dataset.")?;
+                    if r["linked_assessments"].as_array().is_none_or(|a|a.is_empty()){
+                        writeln!(out,"No named assessment recorded for this entry.")?;
+                    }else if r["source_id"].is_null(){
+                        writeln!(out,"No base grade. Research edition evidence follows.")?;
+                    }
                 } else if r["source_id"].is_string() {
                     for g in grades {
                         let evidence = &g["evidence"];
@@ -40,6 +46,15 @@ pub fn text(v:&Value)->Result<String>{
                 }
             }else{
                 writeln!(out,"\n{}",field(r,"reference")).unwrap();
+            }
+            if let Some(linked)=r["linked_assessments"].as_array() {
+                for a in linked {
+                    let e=&a["evidence"];
+                    writeln!(out,"  Linked {} · {} · {} · {} · {} {}",
+                        field(a,"id"),field(a,"scope"),field(a,"name"),field(e,"text"),field(e,"ref"),
+                        if a["grouped"]==true {"[grouped reference, review]"} else {""})?;
+                }
+                if !linked.is_empty(){writeln!(out,"  open-hadith-data 0.13.0 · Selected assessments only. See qref criticism for objections.")?;}
             }
             if let Some(notes) = r["unattributed"].as_array() {
                 if !notes.is_empty(){writeln!(out, "{} unattributed notes excluded from grades. See --json.",notes.len())?;}
@@ -66,6 +81,13 @@ pub fn text(v:&Value)->Result<String>{
         }
         writeln!(out, "Multiple counts records with several graders. Different counts records with several distinct labels.")?;
         writeln!(out, "No data means no individual grade in this dataset.")?;
+        if let Some(books)=v["research"].as_object(){
+            writeln!(out,"Research editions · Al-Albani selections (overlap the base reports)")?;
+            for (book,stats) in books {
+                writeln!(out,"{book} · {} records · {} assessments, {} on wording including {} excerpts",
+                    stats["records"],stats["assessments"],stats["wording"],stats["excerpt"])?;
+            }
+        }
     }else if let Some(rows)=v["checks"].as_array(){
         for r in rows{
             writeln!(out,"{}  {}  {}  {}",field(r,"input"),field(r,"reference"),field(r,"status"),r["detail"].as_str().unwrap_or("")).unwrap();
@@ -83,6 +105,9 @@ pub fn text(v:&Value)->Result<String>{
             writeln!(out,"{provider}")?;
             writeln!(out,"Ahmad and Darimi are Arabic only. Excluded {} Ahmad records from an unnamed edition.",
                 v["coverage"]["hadith"]["ahmad"]["excluded_external"])?;
+        }
+        if let Some(stats)=coverage.get("research"){
+            writeln!(out,"Research · {} records · {} narrator entries · cards: {} · qref sources for attribution",stats["report"],stats["person"],stats["card"])?;
         }
         if let Some(q)=coverage.get("quran"){
             writeln!(out,"{} ayat  {}  {}  {}",q["records"],q["editions"],q["translations"],field(q,"source")).unwrap();

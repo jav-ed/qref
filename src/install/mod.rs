@@ -1,4 +1,5 @@
 pub mod index;
+mod research;
 pub mod extra;
 
 use crate::cli::{Fetch,Group};
@@ -63,6 +64,9 @@ pub fn fetch(home:&Path,args:Fetch)->Result<Value>{
     let network=args.from.is_none()&&!args.rebuild;
     let quran=matches!(args.group,Group::Quran|Group::All);
     let hadith=matches!(args.group,Group::Hadith|Group::All);
+    let add_research=args.group==Group::Research;
+    ensure!(!args.with_cards||add_research,"--with-cards applies to fetch research only");
+    ensure!(!add_research||!network,"Research requires local files. Run qref fetch research --from DIR [--with-cards]");
     let groups=[("Quran",quran),("Hadith",hadith),("Extended",args.group==Group::Extended)];
     let mut list=vec![];
     for (name,selected) in groups{
@@ -80,6 +84,16 @@ pub fn fetch(home:&Path,args:Fetch)->Result<Value>{
         ensure!(args.group==Group::All && old.is_some(),"Rebuild requires an installed library and 'fetch all --rebuild'");
     }
     let previous=old.as_deref().map(manifest).transpose()?;
+    if add_research {
+        let from=args.from.as_ref().context("Expected research source directory")?;
+        let base=previous.as_ref().context("Install hadith and extended before adding research")?;
+        ensure!(base["sources"]["Extended"].is_object() && base["sources"]["Hadith"].is_object(),
+            "Run qref fetch hadith and qref fetch extended before adding research");
+        for (file,url) in research::inputs(args.with_cards) {
+            ensure!(from.join(file).is_file(),"Expected {} from {url}",from.join(file).display());
+            list.push(json!({"file":file,"provider":url}));
+        }
+    }
     if args.dry_run {
         return Ok(json!({"home":home,"dry_run":true,"network_on_apply":network,"from":args.from,
             "rebuild":args.rebuild,"previous":old,"inputs":list,"note":"Activates a new library after content validation. No downloads or changes in preview."}));
@@ -144,6 +158,17 @@ pub fn fetch(home:&Path,args:Fetch)->Result<Value>{
         sources[name]=if replace {
             json!({"installed_at":now,"method":if network{"download"}else{"import"},"files":origins})
         } else { previous.as_ref().unwrap()["sources"][name].clone() };
+    }
+    let dest=dir.join("Sources/Research");
+    if add_research {
+        fs::create_dir_all(&dest)?;
+        research::stage(args.from.as_ref().unwrap(), &dest,args.with_cards,false)?;
+        sources["Research"]=json!({"installed_at":now,"method":"import","supplement":args.with_cards,"source":extra::CREDIT});
+    } else if let Some(prior)=previous.as_ref().and_then(|v|v["sources"].get("Research")) {
+        fs::create_dir_all(&dest)?;
+        let from=old.as_ref().unwrap().join("Sources/Research");
+        research::stage(&from,&dest,prior["supplement"].as_bool().context("Missing supplement flag")?,true)?;
+        sources["Research"]=prior.clone();
     }
     let has_quran=sources["Quran"].is_object();
     let has_hadith=sources["Hadith"].is_object();

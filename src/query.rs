@@ -64,7 +64,9 @@ pub fn reports(db:&Connection,book:&str,num:&str,scheme:Numbering)->Result<Vec<V
         Numbering::Arabic if book=="muslim" && !num.contains('.')=>"base",
         Numbering::Arabic=>"num"
     };
-    rows(db,&format!("SELECT data FROM entry WHERE book=? AND {column}=? ORDER BY id"),[book,num])
+    let mut found=rows(db,&format!("SELECT data FROM entry WHERE book=? AND {column}=? ORDER BY id"),[book,num])?;
+    for row in &mut found { crate::research::enrich(db,row)?; }
+    Ok(found)
 }
 
 pub fn passage(db:&Connection,key:&str)->Result<Vec<Value>>{
@@ -158,7 +160,8 @@ pub fn search(db:&Connection,s:Search)->Result<Value>{
     let filter=if quran {"book='quran'"} else {"book<>'quran'"};
     let sql=format!("SELECT data FROM words JOIN entry ON words.rowid=entry.id
         WHERE words MATCH ?1 AND {filter} AND (?2 IS NULL OR book=?2) ORDER BY rank,entry.id LIMIT ?3");
-    let found=rows(db,&sql,rusqlite::params![query,s.book,s.limit])?;
+    let mut found=rows(db,&sql,rusqlite::params![query,s.book,s.limit])?;
+    if !quran {for row in &mut found {crate::research::enrich(db,row)?;}}
     Ok(result(found,quran,edition,&[lang]))
 }
 
