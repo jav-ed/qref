@@ -2,6 +2,7 @@ mod cli;
 mod elapsed_notice;
 mod install;
 mod query;
+mod grades;
 mod check;
 mod render;
 
@@ -21,7 +22,7 @@ fn run(args:Cli)->Result<(Value,bool)>{
         return Ok((install::fetch(&home,opts).context("Fetch failed. Existing library remains active")?,false))
     }
     let Some(dir)=install::active(&home)? else {
-        if matches!(args.command,Command::Status) {
+        if matches!(args.command,Command::Status { grades: false }) {
             return Ok((json!({"home":home,"installed":false,"next":"Run qref fetch --help"}),false))
         }
         anyhow::bail!("No library in {}. Run qref fetch --help",home.display())
@@ -29,7 +30,12 @@ fn run(args:Cli)->Result<(Value,bool)>{
     let info=install::manifest(&dir)?;
     let db=install::database(&dir)?;
     let data=match args.command {
-        Command::Status=>info,
+        Command::Status { grades: false } => info,
+        Command::Status { grades: true } => grades::coverage(&db)?,
+        Command::Grades { book, number, compare, numbering } => {
+            ensure!(info["coverage"]["hadith"].is_object(), "No hadith library. Run qref fetch hadith --help");
+            grades::compare(&db, &book, &number, &compare, numbering)?
+        }
         Command::Get(cmd)=>query::get(&db,cmd)?,
         Command::Search(s)=>{
             let which=if s.corpus==cli::Corpus::Quran {"quran"}else{"hadith"};
@@ -63,7 +69,7 @@ fn execute()->Result<ExitCode>{
     }
     let json=args.json;
     let (result,failed)=run(args)?;
-    let output=if json {serde_json::to_string(&result)?} else {render::text(&result)};
+    let output=if json {serde_json::to_string(&result)?} else {render::text(&result)?};
     writeln!(io::stdout().lock(),"{output}")?;
     Ok(if failed {ExitCode::FAILURE} else {ExitCode::SUCCESS})
 }

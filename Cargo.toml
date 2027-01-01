@@ -1,6 +1,6 @@
 [package]
 name = "qref"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 publish = false
 license-file = "LICENSE"
@@ -23,3 +23,6 @@ tempfile = "3"
 unicode-normalization = "0.1"
 ureq = "3.6"
 walkdir = "2"
+
+flate2 = "1"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }

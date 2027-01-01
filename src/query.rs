@@ -1,4 +1,5 @@
 use crate::{cli::*,install::index::{BOOKS,COUNTS}};
+use crate::install::extra;
 use anyhow::{Context,Result,bail,ensure};
 use rusqlite::{Connection,Params};
 use serde_json::{Value,json};
@@ -17,7 +18,28 @@ fn rows(db:&Connection,sql:&str,args:impl Params)->Result<Vec<Value>>{
     records.map(|s|Ok(serde_json::from_str(&s?)?)).collect()
 }
 
-pub fn known(book:&str)->bool {BOOKS.iter().any(|b|b.0==book)}
+pub const HADITH_SOURCE: &str = "fawazahmed0/hadith-api @1";
+
+pub fn known(book:&str)->bool {extra::contains(book) || BOOKS.iter().any(|b|b.0==book)}
+
+pub fn available(db: &Connection, book: &str) -> Result<bool> {
+    Ok(db.query_row("SELECT EXISTS(SELECT 1 FROM entry WHERE book=?)", [book], |r|r.get(0))?)
+}
+
+pub fn provider(book: &str) -> &'static str {
+    if extra::contains(book) {extra::CREDIT} else {HADITH_SOURCE}
+}
+
+pub fn credits<'a>(books: impl Iterator<Item=&'a str>) -> String {
+    books.map(provider).collect::<std::collections::BTreeSet<_>>()
+        .into_iter().collect::<Vec<_>>().join(" · ")
+}
+
+pub fn cite(row: &Value) -> String {
+    if let Some(id) = row["source_id"].as_str() {return id.to_owned()}
+    format!("{} {} (seq {})", row["book"].as_str().unwrap(), row["number"].as_str().unwrap_or("—"),
+        row["sequence"].as_str().unwrap())
+}
 pub fn valid_number(s:&str)->bool {
     let parts:Vec<_>=s.split('.').collect();
     parts.len()<=2 && parts.iter().all(|p|!p.is_empty()&&p.bytes().all(|c|c.is_ascii_digit())) && !s.starts_with('0')
@@ -25,9 +47,20 @@ pub fn valid_number(s:&str)->bool {
 
 pub fn reports(db:&Connection,book:&str,num:&str,scheme:Numbering)->Result<Vec<Value>>{
     ensure!(known(book),"Unknown book {book}. Run qref get hadith --help for supported IDs");
-    ensure!(valid_number(num),"Invalid {book} number {num:?}. Use 2109 or 2109.01");
+    let extended = extra::contains(book);
+    let group = if extended {"extended"} else {"hadith"};
+    ensure!(available(db, book)?, "{book} is missing. Run qref fetch {group}");
+    ensure!(!(scheme==Numbering::Sequence && extended),
+        "{book} has printed and source IDs. Use --numbering source for an ID suffix.");
+    if scheme==Numbering::Source {
+        ensure!(extended && !num.is_empty() && num.bytes().all(|c|c.is_ascii_digit()||matches!(c,b'.'|b'm')),
+            "Source IDs are for Ahmad and Darimi only. Use e.g. darimi 402.2 --numbering source");
+    } else {
+        ensure!(valid_number(num),"Invalid {book} number {num:?}. Use 2109 or 2109.01");
+        ensure!(!extended || !num.contains('.'),"Use --numbering source for {book}:{num}");
+    }
     let column=match scheme {
-        Numbering::Sequence=>"seq",
+        Numbering::Source|Numbering::Sequence=>"seq",
         Numbering::Arabic if book=="muslim" && !num.contains('.')=>"base",
         Numbering::Arabic=>"num"
     };
@@ -59,7 +92,10 @@ fn project(row:&mut Value,edition:Edition,langs:&[Lang]){
 }
 
 fn result(mut rows:Vec<Value>,quran:bool,edition:Edition,langs:&[Lang])->Value{
-    if !quran {return json!({"source":"fawazahmed0/hadith-api @1","results":rows})}
+    if !quran {
+        let source=credits(rows.iter().filter_map(|row| row["book"].as_str()));
+        return json!({"source":source,"results":rows})
+    }
     for r in &mut rows {project(r,edition,langs);}
     let translations:Vec<_>=langs.iter().filter_map(|l|match l{
         Lang::En=>Some("en.sahih (Saheeh International)"),
@@ -89,11 +125,19 @@ pub fn search(db:&Connection,s:Search)->Result<Value>{
     if let Some(b)=&s.book {ensure!(!quran && known(b),"Invalid --book {b} for {:?}. See qref get hadith --help",s.corpus);}
     let edition=s.edition.unwrap_or(Edition::Simple);
     let lang=s.lang.unwrap_or_else(||if s.words.chars().any(|c|('\u{600}'..='\u{6ff}').contains(&c)){Lang::Ar}else{Lang::En});
+    if let Some(b)=&s.book {
+        ensure!(available(db,b)?,"Book {b} is missing. See qref status");
+        ensure!(lang==Lang::Ar || !extra::contains(b),"{b} has Arabic text only. Search with --lang ar");
+    }
     let column=match lang {
         Lang::Ar if edition==Edition::Uthmani=>"uthmani",
         Lang::Ar=>"ar", Lang::En=>"en",Lang::De if quran=>"de",
         _=>bail!("German text is only installed for the Quran. Use --lang ar or en for hadith")
     };
+    if !quran && lang==Lang::En {
+        let installed:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM entry WHERE book='bukhari')", [], |r|r.get(0))?;
+        ensure!(installed, "No English hadith library. Use qref fetch hadith or search in Arabic");
+    }
     let normalized=search_form(&s.words);
     let tokens:Vec<_>=normalized.split_whitespace().collect();
     ensure!(!tokens.is_empty() && tokens.len()<=100,"Search needs 1–100 words, got {}",tokens.len());

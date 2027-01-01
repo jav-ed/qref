@@ -41,7 +41,7 @@ fn numbered<'a>(input:&'a str, id:&str) -> Result<Vec<&'a str>> {
     Ok(verses)
 }
 
-fn insert(db:&Transaction, book:&str, seq:&str, number:Option<&str>, text:Value) -> Result<()> {
+pub(super) fn insert(db:&Transaction, book:&str, seq:&str, number:Option<&str>, text:Value) -> Result<()> {
     let base=number.map(|n|n.split('.').next().unwrap());
     db.prepare_cached("INSERT INTO entry(book,seq,num,base,data) VALUES(?,?,?,?,?)")?
         .execute(params![book,seq,number,base,text.to_string()])?;
@@ -110,6 +110,7 @@ pub fn hadith(dir:&Path,db:&Transaction)->Result<Value>{
             let seq=a.hadithnumber.to_string();
             ensure!(a.hadithnumber==e.hadithnumber && a.arabicnumber==e.arabicnumber &&
                 a.reference==e.reference && a.grades==e.grades,"{book} sequence {seq}: editions disagree on numbering, reference or grades");
+            crate::grades::summarize(&a.grades).with_context(||format!("{book} sequence {seq}"))?;
             let number=match a.arabicnumber {
                 Some(Value::Number(n))=>Some(n.to_string()),
                 Some(Value::String(n)) if crate::query::valid_number(&n)=>Some(n),
@@ -122,12 +123,12 @@ pub fn hadith(dir:&Path,db:&Transaction)->Result<Value>{
                 "reference":a.reference,"ar":a.text,"en":e.text,"grades":a.grades}))?;
         }
         ensure!(blank_ar<count && blank_en<count,"{book}: an entire language is missing");
-        books[book]=json!({"records":count,"missing_ar":blank_ar,"missing_en":blank_en});
+        books[book]=json!({"records":count,"languages":["ar","en"],"missing_ar":blank_ar,"missing_en":blank_en});
     }
     Ok(books)
 }
 
-pub fn build(dir:&Path,has_quran:bool,has_hadith:bool)->Result<Value>{
+pub fn build(dir:&Path,has_quran:bool,has_hadith:bool,extended:bool)->Result<Value>{
     let mut conn=Connection::open(dir.join("qref.sqlite"))?;
     let db=conn.transaction()?;
     db.execute_batch("PRAGMA user_version=1;
@@ -136,6 +137,7 @@ pub fn build(dir:&Path,has_quran:bool,has_hadith:bool)->Result<Value>{
     let mut stats=json!({});
     if has_quran {stats["quran"]=quran(&dir.join("Sources/Quran"),&db)?;}
     if has_hadith {stats["hadith"]=hadith(&dir.join("Sources/Hadith"),&db)?;}
+    if extended {super::extra::index(&dir.join("Sources/Extended"),&db,&mut stats["hadith"])?;}
     db.execute_batch("CREATE INDEX numbers ON entry(book,num); CREATE INDEX families ON entry(book,base);
         INSERT INTO words(words) VALUES ('optimize');")?;
     db.commit()?;

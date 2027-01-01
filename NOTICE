@@ -15,7 +15,17 @@ Saheeh International (en.sahih), Bubenheim & Elyas (de.bubenheim).
 See https://tanzil.net/trans/ and the translators' terms. The downloads are
 for non-commercial use unless the translator or publisher grants permission.
 
-Hadith collections
+Optional Ahmad and Darimi editions
+Copyright (c) 2026 samt-qa, open-hadith-data 0.13.0
+https://github.com/samt-qa/open-hadith-data/releases/tag/v0.13.0
+https://github.com/samt-qa/open-hadith-data/blob/v0.13.0/LICENSE-DATA.md
+Editorial work, vocalization and structure are attributed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+qref selects the two named editions, excludes unnamed external supplements
+and indexes the provider text. The upstream data notice accompanies the
+installed files. Scholarly comments retain their attribution and terms.
+
+Base hadith collections
 https://github.com/fawazahmed0/hadith-api
 Upstream provides its repository under the Unlicense. Check individual
 edition and translation permissions before redistributing any text.

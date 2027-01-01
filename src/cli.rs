@@ -17,7 +17,7 @@ pub struct Cli {
 #[derive(Subcommand)]
 pub enum Command {
     /// Import or download sources and atomically activate a new index
-    #[command(after_help="Examples: qref fetch hadith --from Local/Hadith\n          qref fetch all --accept-tanzil\n          qref fetch all --rebuild\nLocal input is a flat folder of provider files (see --dry-run).")]
+    #[command(after_help="Examples: qref fetch hadith --from Local/Hadith\n          qref fetch extended\n          qref fetch all --accept-tanzil\n          qref fetch all --rebuild\nLocal input is a flat folder of provider files (see --dry-run).")]
     Fetch(Fetch),
     /// Look up an ayah, range or hadith by reference
     #[command(subcommand)]
@@ -37,15 +37,41 @@ pub enum Command {
         #[arg(long,default_value="simple")]
         edition: Edition,
     },
-    /// Show local editions, coverage gaps and import dates. Example: qref status --json
-    Status,
+    /// Compare named grades, keeping each report and variant separate
+    #[command(after_help="Examples: qref grades tirmidhi 2574\n          qref grades abudawud 4158 --compare tirmidhi:2806 --json\nOnly identical grade labels are grouped. Use get hadith to inspect the wording.")]
+    Grades {
+        /// bukhari, muslim, abudawud, tirmidhi, nasai, ibnmajah, malik, ahmad or darimi
+        book: String,
+        /// Report ID. A whole Muslim number includes its numbered variants.
+        number: String,
+        /// Additional BOOK:NUMBER to display separately. Repeat for more reports.
+        #[arg(long, value_name="BOOK:NUMBER")]
+        compare: Vec<String>,
+        /// Numbering scheme for every requested report
+        #[arg(long,default_value="arabic")]
+        numbering: Numbering,
+    },
+    /// Show editions, coverage gaps and import dates. Example: qref status --grades
+    Status {
+        /// Count named grades and label differences across the local hadith records
+        #[arg(long)]
+        grades: bool,
+    },
     /// Print the command reference as Markdown. Example: qref docs
     Docs,
     /// Print a completion script. Example: qref completions zsh
     Completions {shell: clap_complete::Shell},
 }
 #[derive(Clone,Copy,Debug,ValueEnum,PartialEq)]
-pub enum Group { Quran, Hadith, All }
+pub enum Group {
+    Quran,
+    /// Seven Arabic and English collections from hadith-api
+    Hadith,
+    /// Add Ahmad and Darimi in Arabic from open-hadith-data (344 MB download)
+    Extended,
+    /// Install Quran and seven base collections, preserving optional editions
+    All,
+}
 #[derive(Clone,Copy,Debug,ValueEnum,PartialEq)]
 pub enum Corpus { Quran, Hadith }
 #[derive(Clone,Copy,Debug,ValueEnum,PartialEq)]
@@ -53,7 +79,14 @@ pub enum Edition { Simple, Uthmani }
 #[derive(Clone,Copy,Debug,ValueEnum,PartialEq)]
 pub enum Lang { Ar, En, De }
 #[derive(Clone,Copy,Debug,ValueEnum,PartialEq)]
-pub enum Numbering { Arabic, Sequence }
+pub enum Numbering {
+    /// Printed Arabic number (includes variants)
+    Arabic,
+    /// Sequential hadith-api ID (base collections)
+    Sequence,
+    /// Suffix of an open-hadith-data ID, e.g. 402.2 or m1
+    Source,
+}
 
 #[derive(Args)]
 pub struct Fetch {
@@ -83,9 +116,9 @@ pub enum Get {
         #[arg(long,value_delimiter=',')]
         lang: Vec<Lang>,
     },
-    /// Show text, numbers and reported grades. Example: qref get hadith muslim 2109
+    /// Show text, numbers and reported grades. For a table use qref grades. Example: qref get hadith muslim 2109
     Hadith {
-        /// bukhari, muslim, abudawud, tirmidhi, nasai, ibnmajah or malik
+        /// bukhari, muslim, abudawud, tirmidhi, nasai, ibnmajah, malik, ahmad or darimi
         book: String,
         /// An Arabic number (2109 includes its variants) or a single ID such as 2109.01
         number: String,

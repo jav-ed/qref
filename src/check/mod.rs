@@ -12,14 +12,20 @@ fn answer(originals:Vec<(String,String)>,quote:&str)->Value{
     for (id,text) in originals {
         if text.trim().is_empty(){continue}
         let result=compare::compare(&text,quote);
-        if best.as_ref().is_none_or(|(_,b):&(_,compare::Comparison)|result.rank<b.rank){
-            best=Some((id,result));
+        if best.as_ref().is_none_or(|(_,b,_):&(_,compare::Comparison,_)|result.rank<b.rank){
+            best=Some((id,result,text));
         }
     }
-    let Some((id,c))=best else {return json!({"status":"unavailable","detail":"No Arabic text in this edition"})};
+    let Some((id,c,text))=best else {return json!({"status":"unavailable","detail":"No Arabic text in this edition"})};
     let delta=if c.rank.0>1 {compare::diff(&c.original,quote)}else{String::new()};
-    json!({"status":c.status,"matched_reference":id,"changes":c.changes,"source_span":c.original,
-        "detail":format!("{id} {} {delta}",c.changes.join(", ")).trim()})
+    let mut row=json!({"status":c.status,"matched_reference":id,"changes":c.changes,"source_span":c.original,
+        "detail":format!("{id} {} {delta}",c.changes.join(", ")).trim()});
+    if c.status == "mismatch" {
+        row["source_text"] = json!(text);
+        row["approximate_span"] = json!(true);
+        row["detail"] = json!(format!("Approximate alignment · {}",row["detail"].as_str().unwrap()));
+    }
+    row
 }
 
 fn ayat(db:&Connection,v:&Value,edition:Edition)->Result<Vec<Value>>{
@@ -59,12 +65,14 @@ fn hadith(db:&Connection,v:&Value)->Result<Vec<Value>>{
         let label=r["label"].as_str().context("Expected a label such as Muslim 2109")?;
         let (book,num)=input::citation(label)?;
         let scheme=match r.get("numbering").map(|v|v.as_str().context("numbering must be a string")).transpose()?{
-            Some("sequence")=>Numbering::Sequence,Some("arabic")|None=>Numbering::Arabic,
-            Some(s)=>bail!("Unknown numbering {s:?}. Use arabic or sequence"),
+            Some("source")=>Numbering::Source,Some("sequence")=>Numbering::Sequence,Some("arabic")|None=>Numbering::Arabic,
+            Some(s)=>bail!("Unknown numbering {s:?}. Use arabic, sequence or source"),
         };
         let mut row=if !query::known(&book){
             json!({"status":"unavailable","detail":format!("Collection {book} is outside the installed set")})
-        }else if !query::valid_number(&num){
+        }else if !query::available(db,&book)?{
+            json!({"status":"unavailable","detail":format!("{book} is not installed. Check qref status")})
+        }else if scheme!=Numbering::Source && !query::valid_number(&num){
             json!({"status":"invalid_reference","detail":"Use a numeric label such as Muslim 2109.01"})
         }else {
             let entries=query::reports(db,&book,&num,scheme)?;
@@ -72,7 +80,7 @@ fn hadith(db:&Connection,v:&Value)->Result<Vec<Value>>{
                 json!({"status":"unavailable","detail":format!("No entry in {scheme:?} numbering")})
             }else{
                 let texts=entries.iter().map(|e|{
-                    let id=format!("{} {} (seq {})",book,e["number"].as_str().unwrap_or("—"),e["sequence"].as_str().unwrap());
+                    let id=query::cite(e);
                     (id,e["ar"].as_str().unwrap().to_string())
                 }).collect();
                 answer(texts,q)
@@ -83,16 +91,17 @@ fn hadith(db:&Connection,v:&Value)->Result<Vec<Value>>{
             for candidate in query::other_wordings(db,&book,q)? {
                 let comparison=compare::compare(candidate["ar"].as_str().unwrap(),q);
                 if comparison.rank.0>2 {continue}
-                leads.push(json!({"sequence":candidate["sequence"],"number":candidate["number"],
+                leads.push(json!({"id":query::cite(&candidate),"sequence":candidate["sequence"],"number":candidate["number"],
                     "status":comparison.status,"changes":comparison.changes}));
             }
             if !leads.is_empty(){
-                let ids=leads.iter().map(|r|r["sequence"].as_str().unwrap()).collect::<Vec<_>>();
-                row["detail"]=json!(format!("{} · Possible wording at sequence {}. Citation unverified.",
+                let ids=leads.iter().map(|r|r["id"].as_str().unwrap()).collect::<Vec<_>>();
+                row["detail"]=json!(format!("{} · Possible wording at {}. Citation unverified.",
                     row["detail"].as_str().unwrap(),ids.join(", ")));
                 row["leads"]=json!(leads);
             }
         }
+        if query::known(&book){row["provider"]=json!(query::provider(&book));}
         row["reference"]=json!(label);
         row["numbering"]=json!(format!("{scheme:?}"));
         results.push(row);
@@ -123,9 +132,14 @@ pub fn file(db:&Connection,path:&Path,edition:Edition,full:bool)->Result<Value>{
         for (index,v) in input::rows(&path).with_context(||path.display().to_string())?{
             let location=format!("{}:{index}",path.display());
             if v.get("arabic").is_some(){quotes+=1;}
-            let source=if v.get("ayah").is_some(){format!("Tanzil Project https://tanzil.net/ {edition:?} 1.1")}else{"hadith-api @1".into()};
-            if !sources.contains(&source){sources.push(source);}
+            if v.get("ayah").is_some(){
+                let source=format!("Tanzil Project https://tanzil.net/ {edition:?} 1.1");
+                if !sources.contains(&source){sources.push(source);}
+            }
             for mut r in check_row(db,&v,edition).with_context(||location.clone())?{
+                if let Some(source)=r["provider"].as_str(){
+                    if !sources.iter().any(|s|s==source){sources.push(source.to_owned());}
+                }
                 if full && r["status"]=="exact_excerpt" {
                     r["status"]=json!("incomplete");
                     r["detail"]=json!("Only an excerpt matches. Compare the full entry with get.");

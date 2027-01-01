@@ -1,4 +1,5 @@
 pub mod index;
+pub mod extra;
 
 use crate::cli::{Fetch,Group};
 use anyhow::{Context,Result,ensure};
@@ -10,6 +11,7 @@ const TANZIL:&str="https://tanzil.net/pub/download/index.php";
 const API:&str="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions";
 
 fn files(group:&str)->Vec<(String,String)> {
+    if group=="Extended" {return vec![(extra::ARCHIVE.into(),extra::URL.into())]}
     if group=="Quran" {
         return vec![
             ("quran-simple.txt".into(),format!("{TANZIL}?quranType=simple&outType=txt-2&marks=true&sajdah=true&tatweel=true&agree=true")),
@@ -49,19 +51,21 @@ pub fn manifest(dir:&Path)->Result<Value>{
 
 fn acquire(url:&str,out:&Path)->Result<()> {
     let agent:ureq::Agent=ureq::Agent::config_builder()
-        .https_only(true).timeout_global(Some(Duration::from_secs(90))).build().into();
-    let data=agent.get(url).call().with_context(||format!("Download failed: {url}"))?
-        .body_mut().with_config().limit(32*1024*1024).read_to_vec()?;
-    fs::write(out,data)?;
+        .https_only(true).timeout_global(Some(Duration::from_secs(300))).build().into();
+    let mut response=agent.get(url).call().with_context(||format!("Download failed: {url}"))?;
+    let max = if url == extra::URL { 400 } else { 32 } * 1024 * 1024;
+    let mut reader = response.body_mut().with_config().limit(max).reader();
+    std::io::copy(&mut reader, &mut fs::File::create_new(out)?)?;
     Ok(())
 }
 
 pub fn fetch(home:&Path,args:Fetch)->Result<Value>{
     let network=args.from.is_none()&&!args.rebuild;
-    let quran=args.group!=Group::Hadith;
-    let hadith=args.group!=Group::Quran;
+    let quran=matches!(args.group,Group::Quran|Group::All);
+    let hadith=matches!(args.group,Group::Hadith|Group::All);
+    let groups=[("Quran",quran),("Hadith",hadith),("Extended",args.group==Group::Extended)];
     let mut list=vec![];
-    for (name,selected) in [("Quran",quran),("Hadith",hadith)]{
+    for (name,selected) in groups{
         if selected {
             for (file,url) in files(name) {
                 if let Some(from)=&args.from {
@@ -90,12 +94,34 @@ pub fn fetch(home:&Path,args:Fetch)->Result<Value>{
     let dir=stage.path();
     let now=chrono::Utc::now().to_rfc3339();
     let mut sources=json!({});
-    for (name,selected) in [("Quran",quran),("Hadith",hadith)] {
+    for (name,selected) in groups {
         let replace=selected && !args.rebuild;
         let installed=previous.as_ref().is_some_and(|p|p["sources"][name].is_object());
         if !replace && !installed {continue}
         let dest=dir.join("Sources").join(name);
         fs::create_dir_all(&dest)?;
+        if name == "Extended" {
+            if replace {
+                let archive = match &args.from {
+                    Some(from) => from.join(extra::ARCHIVE),
+                    None => {
+                        eprintln!("Downloading {} …", extra::ARCHIVE);
+                        let path = dir.join(extra::ARCHIVE);
+                        acquire(extra::URL, &path)?;
+                        path
+                    }
+                };
+                extra::unpack(&archive, &dest)?;
+                if network {fs::remove_file(archive)?;}
+                sources[name]=json!({"installed_at":now,"method":if network{"download"}else{"import"},
+                    "archive":extra::URL,"source":extra::CREDIT});
+            } else {
+                let old_dir = old.as_ref().context("Missing previous extended library")?;
+                extra::preserve(&old_dir.join("Sources/Extended"), &dest)?;
+                sources[name]=previous.as_ref().unwrap()["sources"][name].clone();
+            }
+            continue;
+        }
         let mut origins=json!({});
         for (file,url) in files(name) {
             let out=dest.join(&file);
@@ -121,8 +147,9 @@ pub fn fetch(home:&Path,args:Fetch)->Result<Value>{
     }
     let has_quran=sources["Quran"].is_object();
     let has_hadith=sources["Hadith"].is_object();
-    ensure!(has_quran||has_hadith,"No installed sources to index");
-    let coverage=index::build(dir,has_quran,has_hadith)?;
+    let extended=sources["Extended"].is_object();
+    ensure!(has_quran||has_hadith||extended,"No installed sources to index");
+    let coverage=index::build(dir,has_quran,has_hadith,extended)?;
     let info=json!({"library":dir,"built_at":now,"sources":sources,"coverage":coverage});
     fs::write(dir.join("manifest.json"),serde_json::to_vec_pretty(&info)?)?;
     if has_quran {

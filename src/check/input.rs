@@ -61,7 +61,7 @@ pub fn citation(label:&str)->Result<(String,String)>{
     let id=book.to_ascii_lowercase().replace([' ','-',char::from(39)],"");
     let book=match id.as_str(){
         "albukhari"|"sahihalbukhari"=>"bukhari","sahihmuslim"=>"muslim","attirmidhi"=>"tirmidhi",
-        "annasai"=>"nasai","muwattamalik"=>"malik",other=>other,
+        "musnadahmad"=>"ahmad","aldarimi"|"sunandarimi"|"sunanaldarimi"=>"darimi","annasai"=>"nasai","muwattamalik"=>"malik",other=>other,
     };
     Ok((book.to_string(),num.to_string()))
 }

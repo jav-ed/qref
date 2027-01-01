@@ -33,6 +33,25 @@ Already have the files? Import them from a flat directory with `qref fetch all -
 
 `qref status` shows installed editions and missing texts. `qref fetch all --rebuild` recreates the index offline. Each successful fetch activates a new directory in `~/.local/share/qref` and retains previous ones. Override the location with `QREF_HOME` or `--home`. See [library maintenance](Project_Manag/Docs/Setup/linker_Setup.md) for rollback and cleanup.
 
+### Add Ahmad and Darimi
+
+```sh
+qref fetch extended --dry-run
+qref fetch extended
+qref get hadith ahmad 8430
+qref grades ahmad 8430 --compare tirmidhi:2574
+qref search hadith المصورين --book ahmad
+```
+
+This optional download uses [open-hadith-data 0.13.0](https://github.com/samt-qa/open-hadith-data/releases/tag/v0.13.0). qref downloads the 344 MB archive once per explicit request, extracts the two Arabic datasets, manifest and license, and discards the temporary archive. For a local import, put `open-hadith-data-0.13.0.zip` in a folder and pass that folder with `--from`. Regular base updates preserve these editions. An offline rebuild uses the extracted files.
+
+| Printed edition | Indexed | Limits |
+| --- | ---: | --- |
+| Musnad Ahmad, al-Risalah, Shamela 25794 | 27,790 | 11 records without Arabic. Excludes 27 supplements attributed to an unnamed database. |
+| Al-Darimi, Husayn Salim Asad, Shamela 21795 | 3,545 | Arabic only, as for Ahmad. |
+
+The default lookup uses printed numbers. Try `qref get hadith darimi 402` to see two entries sharing one printed number. Select one with `qref get hadith darimi 402.2 --numbering source`. Use the source ID for an unnumbered appendix entry. The JSON includes edition and location. The Arabic comes from the provider's vocalized field. Compare the printed edition for critical quotations.
+
 ## Find the passage
 
 ```sh
@@ -45,6 +64,26 @@ qref search hadith المصورون --book bukhari
 Search uses SQLite FTS5. It ignores Arabic vowel marks and considers common attached articles and conjunctions. Use `--phrase` for adjacent words in order without prefix expansion. Select German with `--lang de` for the Quran.
 
 **Which number?** Arabic numbering is the default. In the supported dataset, `muslim 2109` returns variants 2109.01 and 2109.02. To select one, use `qref get hadith muslim 2109.01`. To look up the dataset ID instead, use `qref get hadith muslim 5537 --numbering sequence`. A record can lack a number, a translation, a grade or the Arabic itself.
+
+## Compare grades
+
+```sh
+qref grades tirmidhi 2574
+qref grades abudawud 4158 --compare tirmidhi:2806 --json
+qref status --grades
+```
+
+For Tirmidhi 2574, hadith-api reports these judgments.
+
+| Grade as recorded | Grader |
+| --- | --- |
+| Daif | Zubair Ali Zai |
+| Hasan Sahih | Bashar Awad Maarouf |
+| Sahih | Ahmad Muhammad Shakir, Al-Albani |
+
+qref groups identical labels within a single report. For Ahmad and Darimi, the Arabic assessments appear individually. The JSON includes each provider object in `grades[].evidence` with any cited source, qualifications, scope and truncation flags. Unattributed notes stay separate. A grading entry can be a comment about a chain, so a count of entries is not a count of independent verdicts. Each variant keeps its own judgments. A chain assessment and a judgment on a report supported by several chains can differ in scope. Read the arguments before drawing a conclusion. An empty list means no individual grade was supplied.
+
+The library welcomes evidence from any collection or scholar. Inclusion depends on traceable editions, reliable text and numbering, clear attribution and permission to use the data. A record's presence in a collection alone cannot establish its reliability.
 
 ## Check a quotation
 
@@ -71,11 +110,11 @@ Every cited label is checked separately. Parallel narrations can differ legitima
 
 ## Scripts and agents
 
-Use `--json` on all five data commands. Exit 0 means success, 1 means a completed check needs review, and 2 means the command failed. Diagnostics go to stderr. Search can succeed with zero results. Explore `qref --help`, `qref docs`, `qref completions zsh` or the [agent skill](skills/quran-hadith/SKILL.md).
+Use `--json` on all data commands. Exit 0 means success, 1 means a completed check needs review, and 2 means the command failed. Diagnostics go to stderr. Search can succeed with zero results. Explore `qref --help`, `qref docs`, `qref completions zsh` or the skills for [text lookup](skills/qref/SKILL.md) and [grading](skills/hadith-grading/SKILL.md).
 
 ## Sources and license
 
-The [Tanzil Project](https://tanzil.net/) provides the Arabic Quran. Translations are by Saheeh International and Bubenheim & Elyas. Hadith texts and grades come from [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api). These datasets remain with their providers and are downloaded separately. See [NOTICE](NOTICE).
+The [Tanzil Project](https://tanzil.net/) provides the Arabic Quran. Translations are by Saheeh International and Bubenheim & Elyas. The seven base collections come from [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api). The two additional Arabic collections use [samt-qa/open-hadith-data](https://github.com/samt-qa/open-hadith-data), with editorial work credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These datasets remain with their providers and are downloaded separately. See [NOTICE](NOTICE).
 
 The source is available under the [Islamic Software License, Copyleft (ISL-C) 1.2](LICENSE). Its ethical use restrictions fall outside the OSI definition of open source.
 

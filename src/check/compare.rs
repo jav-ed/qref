@@ -60,7 +60,13 @@ fn nearest<'a>(s:&'a str,q:&[Token])->(usize,&'a str){
         prev=row;
     }
     let (end,&(cost,start))=prev.iter().enumerate().skip(1)
-        .min_by_key(|(i,(cost,start))|(*cost,(i-start).abs_diff(q.len()))).unwrap();
+        .min_by_key(|(i,(cost,start))| {
+            // At equal edit cost, prefer an ending with the same word stem over
+            // dropping the last word. This only ranks spans, never changes a verdict.
+            let shared = t[i-1].key.chars().rev().zip(q.last().unwrap().key.chars().rev())
+                .take_while(|(a,b)|a==b).count();
+            (*cost, std::cmp::Reverse(shared), (i-start).abs_diff(q.len()))
+        }).unwrap();
     if start>=end || cost>=q.len(){return (cost,s)}
     (cost,&s[t[start].start..t[end-1].end])
 }
